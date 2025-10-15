@@ -160,6 +160,28 @@
     });
   })();
 
+  // Tech Stack: build seamless marquee by duplicating items
+  (function(){
+    const viewport = document.querySelector('.stack-viewport');
+    const track = document.querySelector('.stack-track');
+    if(!viewport || !track) return;
+    const items = Array.from(track.children);
+    if(items.length === 0) return;
+    // Duplicate until track width >= 2x viewport width
+    const ensureWidth = ()=>{
+      let guard = 0;
+      while(track.scrollWidth < viewport.clientWidth * 2 && guard < 20){
+        items.forEach(node=> track.appendChild(node.cloneNode(true)));
+        guard++;
+      }
+    };
+    // Run after layout
+    requestAnimationFrame(()=>{
+      ensureWidth();
+      track.classList.add('marquee');
+    });
+  })();
+
   function primeReveal(){
     const els = Array.from(document.querySelectorAll('.tab.is-active .card, .tab.is-active .contact-card, .tab.is-active h2, .tab.is-active .grid > div'));
     els.forEach((el,i)=>{
