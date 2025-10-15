@@ -110,6 +110,56 @@
     btn.addEventListener('click', ()=> sidebar.classList.toggle('open'));
   }
 
+  // Theme toggle with persistence
+  (function(){
+    const root = document.documentElement;
+    const key = 'pref-theme';
+    const toggle = document.getElementById('themeToggle');
+    function apply(theme){ root.setAttribute('data-theme', theme); if(toggle) toggle.textContent = theme==='light'?'☀️':'🌙'; }
+    const saved = localStorage.getItem(key);
+    if(saved){ apply(saved); } else {
+      const prefersLight = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches;
+      apply(prefersLight?'light':'dark');
+    }
+    toggle && toggle.addEventListener('click', ()=>{
+      const next = (root.getAttribute('data-theme')==='light')?'dark':'light';
+      apply(next); localStorage.setItem(key, next);
+    });
+  })();
+
+  // Avatar opens lightbox with profile image
+  (function(){
+    const avatar = document.getElementById('avatarImg');
+    const lb = document.getElementById('lightbox');
+    const lbImg = document.getElementById('lbImg');
+    const lbTitle = document.getElementById('lbTitle');
+    const lbDesc = document.getElementById('lbDesc');
+    const lbChips = document.getElementById('lbChips');
+    if(!avatar || !lb) return;
+    avatar.style.cursor = 'zoom-in';
+    avatar.addEventListener('click', ()=>{
+      if(lbImg) lbImg.src = avatar.currentSrc || avatar.src;
+      if(lbTitle) lbTitle.textContent = 'Profile Photo';
+      if(lbDesc) lbDesc.textContent = 'Hi! This is me — thanks for visiting my portfolio.';
+      if(lbChips) lbChips.innerHTML = '';
+      lb.classList.add('is-open');
+      lb.setAttribute('aria-hidden','false');
+    });
+  })();
+
+  // Subtle parallax for content on mouse move
+  (function(){
+    const content = document.querySelector('.content');
+    if(!content) return;
+    content.addEventListener('mousemove', (e)=>{
+      const rect = content.getBoundingClientRect();
+      const x = (e.clientX - rect.left) / rect.width * 100;
+      const y = (e.clientY - rect.top) / rect.height * 100;
+      content.style.setProperty('--mx', x + '%');
+      content.style.setProperty('--my', y + '%');
+    });
+  })();
+
   function primeReveal(){
     const els = Array.from(document.querySelectorAll('.tab.is-active .card, .tab.is-active .contact-card, .tab.is-active h2, .tab.is-active .grid > div'));
     els.forEach((el,i)=>{
