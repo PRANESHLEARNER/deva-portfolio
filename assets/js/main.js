@@ -1,0 +1,327 @@
+(function(){
+  const buttons = Array.from(document.querySelectorAll('.nav__btn'));
+  const tabs = Array.from(document.querySelectorAll('.tab'));
+  const year = document.getElementById('year');
+  const pageTitle = document.querySelector('.page-title');
+  if (year) year.textContent = new Date().getFullYear();
+
+  function show(tabId){
+    buttons.forEach(b=> b.classList.toggle('is-active', b.dataset.tab===tabId));
+    tabs.forEach(t=> t.classList.toggle('is-active', t.id===tabId));
+    primeReveal();
+    const activeBtn = buttons.find(b=> b.dataset.tab===tabId);
+    if (pageTitle && activeBtn){ pageTitle.textContent = activeBtn.textContent.trim(); }
+  }
+
+  // Lightbox for portfolio (with galleries + animated meta)
+  (function(){
+    const lb = document.getElementById('lightbox');
+    if(!lb) return;
+    const lbImg = document.getElementById('lbImg');
+    const lbTitle = document.getElementById('lbTitle');
+    const lbDesc = document.getElementById('lbDesc');
+    const lbChips = document.getElementById('lbChips');
+    const closeEls = lb.querySelectorAll('[data-close]');
+    const prevBtn = lb.querySelector('[data-prev]');
+    const nextBtn = lb.querySelector('[data-next]');
+    const items = Array.from(document.querySelectorAll('.portfolio .p-card'));
+
+    // Prepare data
+    const data = items.map(el=>{
+      const baseImg = el.querySelector('.p-thumb img')?.src || '';
+      const gallery = (el.getAttribute('data-gallery')||'')
+        .split('|').map(s=> s.trim()).filter(Boolean);
+      const images = gallery.length ? gallery : [baseImg];
+      const title = el.querySelector('.p-meta h3')?.textContent?.trim() || '';
+      const desc = el.getAttribute('data-desc') || el.querySelector('.p-meta p')?.textContent?.trim() || '';
+      const chips = Array.from(el.querySelectorAll('.chips .chip')).map(c=> c.cloneNode(true));
+      return { images, title, desc, chips };
+    });
+
+    let itemIndex = -1;
+    let imageIndex = 0;
+
+    function animateMeta(){
+      const meta = lb.querySelector('.lightbox__meta');
+      if(!meta) return;
+      meta.classList.remove('lb-animate');
+      // trigger reflow
+      void meta.offsetWidth;
+      meta.classList.add('lb-animate');
+    }
+
+    function showCurrent(){
+      const cur = data[itemIndex];
+      if(!cur) return;
+      const src = cur.images[imageIndex] || cur.images[0];
+      if (lbImg && src) lbImg.src = src;
+      if (lbTitle) lbTitle.textContent = cur.title;
+      if (lbDesc) lbDesc.textContent = cur.desc;
+      if (lbChips){
+        lbChips.innerHTML = '';
+        cur.chips.forEach(c=> lbChips.appendChild(c.cloneNode(true)));
+      }
+      animateMeta();
+    }
+
+    function open(i){ itemIndex = i; imageIndex = 0; lb.classList.add('is-open'); lb.setAttribute('aria-hidden','false'); showCurrent(); }
+    function close(){ lb.classList.remove('is-open'); lb.setAttribute('aria-hidden','true'); }
+    function next(){
+      const cur = data[itemIndex];
+      if (!cur) return;
+      imageIndex++;
+      if (imageIndex >= cur.images.length){ imageIndex = 0; itemIndex = (itemIndex+1) % data.length; }
+      showCurrent();
+    }
+    function prev(){
+      const cur = data[itemIndex];
+      if (!cur) return;
+      imageIndex--;
+      if (imageIndex < 0){ itemIndex = (itemIndex-1+data.length) % data.length; imageIndex = (data[itemIndex].images.length-1); }
+      showCurrent();
+    }
+
+    items.forEach((el,i)=> el.addEventListener('click', (e)=>{ if(!e.target.closest('a,button')) open(i); }));
+    closeEls.forEach(el=> el.addEventListener('click', close));
+    prevBtn?.addEventListener('click', prev);
+    nextBtn?.addEventListener('click', next);
+    window.addEventListener('keydown', (e)=>{
+      if(lb.classList.contains('is-open')){
+        if(e.key==='Escape') close();
+        if(e.key==='ArrowRight') next();
+        if(e.key==='ArrowLeft') prev();
+      }
+    });
+
+    // Fallback for lightbox image
+    if(lbImg){
+      const ph = './assets/img/placeholder.svg';
+      lbImg.addEventListener('error', ()=>{ if(!lbImg.dataset.fallback){ lbImg.dataset.fallback='1'; lbImg.src = ph; } });
+      lbImg.loading = 'lazy';
+      lbImg.decoding = 'async';
+    }
+  })();
+
+  buttons.forEach(btn=> btn.addEventListener('click', ()=> show(btn.dataset.tab)));
+
+  const btn = document.getElementById('mobileMenuBtn');
+  const sidebar = document.querySelector('.sidebar');
+  if (btn && sidebar){
+    btn.addEventListener('click', ()=> sidebar.classList.toggle('open'));
+  }
+
+  function primeReveal(){
+    const els = Array.from(document.querySelectorAll('.tab.is-active .card, .tab.is-active .contact-card, .tab.is-active h2, .tab.is-active .grid > div'));
+    els.forEach((el,i)=>{
+      el.classList.add('reveal');
+      el.style.transitionDelay = (i*60)+'ms';
+      observer.observe(el);
+      el.classList.add('tilt');
+    });
+  }
+
+  const observer = new IntersectionObserver((entries)=>{
+    entries.forEach(e=>{
+      if(e.isIntersecting){
+        e.target.classList.add('in');
+        observer.unobserve(e.target);
+      }
+    });
+  },{ threshold: .12 });
+
+  primeReveal();
+
+  const tiltTargets = () => Array.from(document.querySelectorAll('.card, .contact-card'));
+  function addTilt(el){
+    let rAF = null;
+    function onMove(ev){
+      const rect = el.getBoundingClientRect();
+      const x = (ev.clientX - rect.left) / rect.width;
+      const y = (ev.clientY - rect.top) / rect.height;
+      const rx = (0.5 - y) * 10;
+      const ry = (x - 0.5) * 12;
+      if(rAF) cancelAnimationFrame(rAF);
+      rAF = requestAnimationFrame(()=>{
+        el.style.transform = `perspective(800px) rotateX(${rx}deg) rotateY(${ry}deg) translateY(-4px)`;
+      });
+    }
+    function onLeave(){
+      if(rAF) cancelAnimationFrame(rAF);
+      el.style.transform = '';
+    }
+    el.addEventListener('mousemove', onMove);
+    el.addEventListener('mouseleave', onLeave);
+  }
+  tiltTargets().forEach(addTilt);
+
+  buttons.forEach(b=>{
+    let raf = null;
+    b.addEventListener('mousemove', e=>{
+      const r = b.getBoundingClientRect();
+      const dx = e.clientX - (r.left + r.width/2);
+      const dy = e.clientY - (r.top + r.height/2);
+      if(raf) cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(()=>{
+        b.style.transform = `translate(${dx*0.05}px, ${dy*0.05}px)`;
+      });
+    });
+    b.addEventListener('mouseleave', ()=>{ if(raf) cancelAnimationFrame(raf); b.style.transform = ''; });
+  });
+
+  const content = document.querySelector('.content');
+  if (content){
+    content.addEventListener('pointermove', e=>{
+      const r = content.getBoundingClientRect();
+      const x = e.clientX - r.left;
+      const y = e.clientY - r.top;
+      content.style.setProperty('--mx', x+'px');
+      content.style.setProperty('--my', y+'px');
+    });
+  }
+
+  // Hash-based routing for tabs
+  function applyHash(){
+    const h = location.hash.replace('#','');
+    if (!h) return;
+    if (tabs.some(t=> t.id === h)) show(h);
+  }
+  window.addEventListener('hashchange', applyHash);
+  applyHash();
+
+  // Keyboard navigation for tabs (Left/Right arrows)
+  window.addEventListener('keydown', (e)=>{
+    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+    const idx = buttons.findIndex(b=> b.classList.contains('is-active'));
+    if (idx === -1) return;
+    const dir = e.key === 'ArrowRight' ? 1 : -1;
+    const next = (idx + dir + buttons.length) % buttons.length;
+    const tabId = buttons[next].dataset.tab;
+    show(tabId);
+    buttons[next].focus({preventScroll:true});
+    location.hash = tabId;
+  });
+
+  // Resume sub-navigation: smooth scroll and active link highlight
+  const subnav = document.querySelector('#resume .subnav');
+  if (subnav){
+    const links = Array.from(subnav.querySelectorAll('.subnav__link'));
+    links.forEach(a=>{
+      a.addEventListener('click', (ev)=>{
+        const href = a.getAttribute('href');
+        if (!href?.startsWith('#')) return;
+        ev.preventDefault();
+        const target = document.querySelector(href);
+        if (target){ target.scrollIntoView({behavior:'smooth', block:'start'}); }
+      });
+    });
+
+    const sections = links
+      .map(a=> document.querySelector(a.getAttribute('href')))
+      .filter(Boolean);
+
+    const subObs = new IntersectionObserver((entries)=>{
+      entries.forEach(en=>{
+        if (en.isIntersecting){
+          const id = '#'+en.target.id;
+          links.forEach(l=> l.classList.toggle('is-active', l.getAttribute('href')===id));
+        }
+      });
+    },{ root: document.querySelector('.content'), threshold: 0.4 });
+
+    sections.forEach(s=> subObs.observe(s));
+  }
+
+  // Animate skill bars when visible
+  const bars = Array.from(document.querySelectorAll('.progress'));
+  if (bars.length){
+    const pbObs = new IntersectionObserver((entries)=>{
+      entries.forEach(en=>{
+        if (en.isIntersecting){
+          const el = en.target;
+          const val = Math.max(0, Math.min(100, Number(el.dataset.value||0)));
+          const bar = el.querySelector('.progress__bar');
+          if (bar){ bar.style.width = val + '%'; }
+          pbObs.unobserve(el);
+        }
+      });
+    },{ threshold: 0.6 });
+    bars.forEach(b=> pbObs.observe(b));
+  }
+
+  // Portfolio filters
+  const filterBtns = Array.from(document.querySelectorAll('.filters .filter'));
+  const cards = Array.from(document.querySelectorAll('.portfolio .p-card'));
+  if (filterBtns.length){
+    filterBtns.forEach(btn=> btn.addEventListener('click', ()=>{
+      const key = btn.dataset.filter;
+      filterBtns.forEach(b=> b.classList.toggle('is-active', b===btn));
+      cards.forEach(c=>{
+        const show = key==='all' || c.dataset.category===key;
+        c.classList.toggle('is-hidden', !show);
+      });
+    }));
+  }
+
+  // Contact form mock submit
+  const form = document.getElementById('contactForm');
+  const status = document.getElementById('formStatus');
+  if (form){
+    form.addEventListener('submit', (e)=>{
+      e.preventDefault();
+      const data = new FormData(form);
+      const name = (data.get('name')||'').toString().trim();
+      const email = (data.get('email')||'').toString().trim();
+      const message = (data.get('message')||'').toString().trim();
+      if(!name || !email || !message){
+        status.textContent = 'Please fill all fields.';
+        status.style.color = '#f59e0b';
+        return;
+      }
+      status.textContent = 'Sending...';
+      status.style.color = '#9aa4b2';
+      setTimeout(()=>{
+        status.textContent = 'Thanks! Your message has been sent.';
+        status.style.color = '#22c55e';
+        form.reset();
+      }, 800);
+    });
+  }
+
+  // Stack carousel (slideshow)
+  const viewport = document.querySelector('.stack-viewport');
+  const track = document.querySelector('.stack-track');
+  const prevBtn = document.querySelector('.stack-prev');
+  const nextBtn = document.querySelector('.stack-next');
+  if (viewport && track){
+    const itemWidth = () => (track.querySelector('.stack__item')?.getBoundingClientRect().width || 120) + 12; // include gap
+    function scrollByItems(count){ viewport.scrollBy({ left: itemWidth()*count, behavior: 'smooth' }); }
+    prevBtn && prevBtn.addEventListener('click', ()=> scrollByItems(-2));
+    nextBtn && nextBtn.addEventListener('click', ()=> scrollByItems(2));
+
+    let timer = setInterval(()=> scrollByItems(1), 2500);
+    function pause(){ clearInterval(timer); timer = null; }
+    function resume(){ if(!timer) timer = setInterval(()=> scrollByItems(1), 2500); }
+    viewport.addEventListener('mouseenter', pause);
+    viewport.addEventListener('mouseleave', resume);
+    prevBtn && prevBtn.addEventListener('mouseenter', pause);
+    nextBtn && nextBtn.addEventListener('mouseenter', pause);
+    prevBtn && prevBtn.addEventListener('mouseleave', resume);
+    nextBtn && nextBtn.addEventListener('mouseleave', resume);
+
+    viewport.setAttribute('tabindex','0');
+    viewport.addEventListener('keydown', (e)=>{
+      if(e.key==='ArrowLeft') scrollByItems(-1);
+      if(e.key==='ArrowRight') scrollByItems(1);
+    });
+  }
+
+  // Image fallbacks and lazy for portfolio thumbs and stack icons
+  const placeholder = './assets/img/placeholder.svg';
+  document.querySelectorAll('.p-thumb img, .stack__item img').forEach(img=>{
+    img.addEventListener('error', ()=>{
+      if (!img.dataset.fallback){ img.dataset.fallback = '1'; img.src = placeholder; }
+    });
+    img.loading = 'lazy';
+    img.decoding = 'async';
+  });
+})();

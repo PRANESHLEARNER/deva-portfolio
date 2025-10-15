@@ -1,0 +1,29 @@
+<svg xmlns='http://www.w3.org/2000/svg' width='600' height='400' viewBox='0 0 600 400'>
+  <defs>
+    <linearGradient id='g' x1='0' y1='0' x2='1' y2='1'>
+      <stop offset='0%' stop-color='#1f2937'/>
+      <stop offset='100%' stop-color='#0b0e13'/>
+    </linearGradient>
+  </defs>
+  <rect width='600' height='400' fill='url(#g)'/>
+  <rect x='32' y='32' width='536' height='336' rx='16' fill='#171b25' stroke='#232734'/>
+  <!-- restaurant tiles -->
+  <g transform='translate(52 64)'>
+    <g>
+      <rect width='156' height='110' rx='12' fill='#0f131b' stroke='#232734'/>
+      <rect y='120' width='120' height='12' rx='6' fill='#2b3142'/>
+      <rect y='138' width='80' height='10' rx='5' fill='#232734'/>
+    </g>
+    <g transform='translate(180 0)'>
+      <rect width='156' height='110' rx='12' fill='#0f131b' stroke='#232734'/>
+      <rect y='120' width='120' height='12' rx='6' fill='#2b3142'/>
+      <rect y='138' width='80' height='10' rx='5' fill='#232734'/>
+    </g>
+    <g transform='translate(360 0)'>
+      <rect width='156' height='110' rx='12' fill='#0f131b' stroke='#232734'/>
+      <rect y='120' width='120' height='12' rx='6' fill='#2b3142'/>
+      <rect y='138' width='80' height='10' rx='5' fill='#232734'/>
+    </g>
+  </g>
+  <text x='300' y='370' text-anchor='middle' font-family='Inter, Arial' font-size='14' fill='#f5c453'>Yummy Food App Mock</text>
+</svg>
