@@ -21,6 +21,7 @@
     const lbTitle = document.getElementById('lbTitle');
     const lbDesc = document.getElementById('lbDesc');
     const lbChips = document.getElementById('lbChips');
+    const lbFeatures = document.getElementById('lbFeatures');
     const closeEls = lb.querySelectorAll('[data-close]');
     const prevBtn = lb.querySelector('[data-prev]');
     const nextBtn = lb.querySelector('[data-next]');
@@ -35,7 +36,16 @@
       const title = el.querySelector('.p-meta h3')?.textContent?.trim() || '';
       const desc = el.getAttribute('data-desc') || el.querySelector('.p-meta p')?.textContent?.trim() || '';
       const chips = Array.from(el.querySelectorAll('.chips .chip')).map(c=> c.cloneNode(true));
-      return { images, title, desc, chips };
+      const featAttr = el.getAttribute('data-features') || '';
+      let features = featAttr
+        .split(/\||\n|;/).map(s=> s.trim()).filter(Boolean);
+      if(!features.length){
+        // fallback: use chip labels as bullets
+        features = Array.from(el.querySelectorAll('.chips .chip'))
+          .map(c=> c.textContent.trim())
+          .filter(Boolean);
+      }
+      return { images, title, desc, chips, features };
     });
 
     let itemIndex = -1;
@@ -60,6 +70,19 @@
       if (lbChips){
         lbChips.innerHTML = '';
         cur.chips.forEach(c=> lbChips.appendChild(c.cloneNode(true)));
+      }
+      if (lbFeatures){
+        lbFeatures.innerHTML = '';
+        if (cur.features && cur.features.length){
+          cur.features.forEach(t=>{
+            const li = document.createElement('li');
+            li.textContent = t;
+            lbFeatures.appendChild(li);
+          });
+          lbFeatures.style.display = '';
+        } else {
+          lbFeatures.style.display = 'none';
+        }
       }
       animateMeta();
     }
@@ -360,6 +383,7 @@
   }
 
   // Stack carousel (slideshow)
+  (function(){
   const viewport = document.querySelector('.stack-viewport');
   const track = document.querySelector('.stack-track');
   const prevBtn = document.querySelector('.stack-prev');
@@ -386,6 +410,7 @@
       if(e.key==='ArrowRight') scrollByItems(1);
     });
   }
+  })();
 
   // Image fallbacks and lazy for portfolio thumbs and stack icons
   const placeholder = './assets/img/placeholder.svg';
@@ -396,4 +421,65 @@
     img.loading = 'lazy';
     img.decoding = 'async';
   });
+})();
+
+// Contact quick actions + presets (non-intrusive)
+(function(){
+  const t = document.getElementById('toast');
+  function toast(msg){
+    if(!t){ alert(msg); return; }
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(t._to);
+    t._to = setTimeout(()=> t.classList.remove('show'), 1400);
+  }
+
+  const emailEl = document.querySelector('.contact-grid a[href^="mailto:"]') || document.querySelector('.contact a[href^="mailto:"]');
+  const phoneEl = document.querySelector('.contact-grid a[href^="tel:"]') || document.querySelector('.contact a[href^="tel:"]');
+  const liEl = document.querySelector('.contact-grid a[href*="linkedin.com/"]') || document.querySelector('.contact a[href*="linkedin.com/"]');
+  const ghEl = document.querySelector('.contact-grid a[href*="github.com/"]') || document.querySelector('.contact a[href*="github.com/"]');
+  const email = emailEl ? (emailEl.getAttribute('href')||'').replace('mailto:','') : '';
+  const phone = phoneEl ? (phoneEl.getAttribute('href')||'').replace('tel:','') : '';
+  const li = liEl ? liEl.href : '';
+  const gh = ghEl ? ghEl.href : '';
+
+  const byId = id => document.getElementById(id);
+  const btnEmail = byId('qaCopyEmail');
+  const btnPhone = byId('qaCopyPhone');
+  const btnWa = byId('qaWhatsapp');
+  const btnVcf = byId('qaVcard');
+  const btnLi = byId('qaCopyLinkedIn');
+  const btnGh = byId('qaCopyGitHub');
+
+  btnEmail && btnEmail.addEventListener('click', async ()=>{
+    try{ await navigator.clipboard.writeText(email); toast('Email copied'); } catch{ toast('Copy failed'); }
+  });
+  btnPhone && btnPhone.addEventListener('click', async ()=>{
+    try{ await navigator.clipboard.writeText(phone); toast('Phone copied'); } catch{ toast('Copy failed'); }
+  });
+  btnWa && btnWa.addEventListener('click', ()=>{
+    if(!phone) return toast('Phone not found');
+    const digits = phone.replace(/[^\d]/g,'');
+    const url = `https://wa.me/${digits}?text=${encodeURIComponent('Hi! I saw your portfolio and would like to connect.')}`;
+    window.open(url, '_blank', 'noopener');
+  });
+  btnVcf && btnVcf.addEventListener('click', ()=>{
+    const vcf = `BEGIN:VCARD\nVERSION:3.0\nFN:Devadharshini M\nEMAIL:${email}\nTEL:${phone}\nTITLE:Electrical & Electronics Engineering\nURL:${gh || 'https://github.com/MDevadharshini06'}\nEND:VCARD`;
+    const a = document.createElement('a');
+    a.href = 'data:text/vcard;charset=utf-8,' + encodeURIComponent(vcf);
+    a.download = 'Devadharshini.vcf';
+    document.body.appendChild(a); a.click(); a.remove();
+    toast('vCard saved');
+  });
+  btnLi && btnLi.addEventListener('click', async ()=>{
+    try{ await navigator.clipboard.writeText(li); toast('LinkedIn URL copied'); } catch{ toast('Copy failed'); }
+  });
+  btnGh && btnGh.addEventListener('click', async ()=>{
+    try{ await navigator.clipboard.writeText(gh); toast('GitHub URL copied'); } catch{ toast('Copy failed'); }
+  });
+
+  // Message presets
+  const presetBtns = Array.from(document.querySelectorAll('.preset-btn'));
+  const msg = document.querySelector('#contactForm textarea[name="message"]');
+  presetBtns.forEach(b=> b.addEventListener('click', ()=>{ if(msg){ msg.value = b.dataset.preset||''; msg.focus(); } }));
 })();

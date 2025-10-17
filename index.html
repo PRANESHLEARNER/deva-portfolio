@@ -93,6 +93,15 @@
               <div class="stack__item"><img src="https://cdn.simpleicons.org/docker/2496ED" alt="Docker"/><span>Docker</span></div>
               <div class="stack__item"><img src="https://cdn.simpleicons.org/vite/646CFF" alt="Vite"/><span>Vite</span></div>
             </div>
+
+        <div class="contact-actions" aria-label="Quick actions">
+          <button class="c-btn" id="qaCopyEmail">Copy Email</button>
+          <button class="c-btn" id="qaCopyPhone">Copy Phone</button>
+          <button class="c-btn" id="qaWhatsapp">WhatsApp Chat</button>
+          <button class="c-btn" id="qaVcard">Download vCard</button>
+          <button class="c-btn" id="qaCopyLinkedIn">Copy LinkedIn URL</button>
+          <button class="c-btn" id="qaCopyGitHub">Copy GitHub URL</button>
+        </div>
           </div>
           <button class="stack-btn stack-next" aria-label="Next">▶</button>
         </div>
@@ -437,6 +446,11 @@
             <span>Your Message</span>
             <textarea name="message" rows="5" placeholder="Tell me about your project..." required></textarea>
           </label>
+          <div class="message-presets" aria-label="Message presets">
+            <button type="button" class="preset-btn" data-preset="Hi, I’d like to discuss a project. Are you available this week?">Project inquiry</button>
+            <button type="button" class="preset-btn" data-preset="Hello, I’m interested in an internship collaboration. Could we connect?">Internship</button>
+            <button type="button" class="preset-btn" data-preset="Hi, can you share your availability and resume?">Availability & resume</button>
+          </div>
           <div class="form-actions">
             <button type="submit" class="btn-send">Send Message</button>
             <p class="form-status" id="formStatus" aria-live="polite"></p>
@@ -461,11 +475,13 @@
       <div class="lightbox__meta">
         <h3 id="lbTitle"></h3>
         <p id="lbDesc"></p>
+        <ul class="lb-features" id="lbFeatures"></ul>
         <div class="chips" id="lbChips"></div>
       </div>
     </div>
   </div>
 
   <script src="./assets/js/main.js"></script>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
 </body>
 </html>
