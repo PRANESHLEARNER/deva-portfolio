@@ -87,7 +87,7 @@
       animateMeta();
     }
 
-    function open(i){ itemIndex = i; imageIndex = 0; lb.classList.add('is-open'); lb.setAttribute('aria-hidden','false'); showCurrent(); }
+    function open(i){ itemIndex = i; imageIndex = 0; lb.classList.remove('profile-view'); lb.classList.add('is-open'); lb.setAttribute('aria-hidden','false'); showCurrent(); }
     function close(){ lb.classList.remove('is-open'); lb.setAttribute('aria-hidden','true'); }
     function next(){
       const cur = data[itemIndex];
@@ -201,13 +201,42 @@
     const lbTitle = document.getElementById('lbTitle');
     const lbDesc = document.getElementById('lbDesc');
     const lbChips = document.getElementById('lbChips');
+    const lbFeatures = document.getElementById('lbFeatures');
     if(!avatar || !lb) return;
     avatar.style.cursor = 'zoom-in';
     avatar.addEventListener('click', ()=>{
       if(lbImg) lbImg.src = avatar.currentSrc || avatar.src;
-      if(lbTitle) lbTitle.textContent = 'Profile Photo';
-      if(lbDesc) lbDesc.textContent = 'Hi! This is me — thanks for visiting my portfolio.';
-      if(lbChips) lbChips.innerHTML = '';
+      if(lbTitle) lbTitle.textContent = 'Devadharshini — About Me';
+      if(lbDesc) lbDesc.textContent = 'Frontend‑leaning engineer with a design‑system mindset. I craft accessible, performant UIs with tiny interactions that feel premium.';
+      if(lbFeatures){
+        lbFeatures.innerHTML = '';
+        const lines = [
+          'Focus: design systems, dashboards, onboarding UX',
+          'Approach: tokens → components → integrations',
+          'Quality: performance budgets and a11y checks',
+          'Vibe: calm UI, crisp micro‑interactions'
+        ];
+        lines.forEach(t=>{ const li=document.createElement('li'); li.textContent=t; lbFeatures.appendChild(li); });
+      }
+      if(lbChips){
+        lbChips.innerHTML = '';
+        // Chips with mock images embedded for location and internship
+        const chips = [
+          { icon:'./assets/img/hometown.jpg', fallback:'https://img.shields.io/badge/Tamil%20Nadu-%23f5c453?style=flat-square', label:'Tamil Nadu, IN', local:true },
+          { icon:'https://cdn.simpleicons.org/figma/F24E1E', label:'Figma → Code' },
+          { icon:'https://cdn.simpleicons.org/react/61DAFB', label:'React/Next.js' },
+          { icon:'./assets/img/internship.jpg', fallback:'https://img.shields.io/badge/Internship-%23f5c453?style=flat-square', label:'Open to internships', local:true }
+        ];
+        chips.forEach(c=>{
+          const span = document.createElement('span');
+          span.className = 'chip';
+          const img = document.createElement('img'); img.src = c.icon; img.alt = c.label;
+          if(c.local && c.fallback){ img.addEventListener('error', ()=>{ if(img.src!==c.fallback) img.src=c.fallback; }); }
+          span.appendChild(img); span.appendChild(document.createTextNode(c.label));
+          lbChips.appendChild(span);
+        });
+      }
+      lb.classList.add('profile-view');
       lb.classList.add('is-open');
       lb.setAttribute('aria-hidden','false');
     });

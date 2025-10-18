@@ -189,6 +189,7 @@ h3 { margin: 0 0 6px; font-size: 1.05rem; }
 .chips{ display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; }
 .chip{ display:inline-flex; align-items:center; gap:6px; padding:6px 10px; border-radius:999px; background:#1b2030; border:1px solid var(--border); color:#e7eaf1; font-size:.85rem; }
 .chip img{ width:16px; height:16px; display:block; border-radius:4px; }
+.chip-img{ height:28px; width:auto; display:block; border-radius:10px; border:1px solid var(--border); background:#0f131b; box-shadow: 0 4px 10px rgba(0,0,0,.25); }
 
 /* Achievements list */
 .achievements{ list-style:none; padding:0; margin:10px 0 18px; display:grid; gap:10px; }
