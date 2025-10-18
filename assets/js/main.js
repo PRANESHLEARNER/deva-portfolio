@@ -125,6 +125,49 @@
     }
   })();
 
+// Custom animated cursor
+(function(){
+  const el = document.getElementById('cursor');
+  if(!el) return;
+  let x = 0, y = 0; // target
+  let dx = 0, dy = 0; // displayed
+  let raf = null;
+
+  function loop(){
+    dx += (x - dx) * 0.18;
+    dy += (y - dy) * 0.18;
+    el.style.transform = `translate3d(${dx}px, ${dy}px, 0)`;
+    raf = requestAnimationFrame(loop);
+  }
+
+  function onMove(e){
+    x = e.clientX; y = e.clientY;
+    el.classList.add('show');
+    // provide CSS vars for scale variants
+    el.style.setProperty('--cx', x + 'px');
+    el.style.setProperty('--cy', y + 'px');
+    if(!raf) raf = requestAnimationFrame(loop);
+  }
+  function onLeave(){ el.classList.remove('show'); cancelAnimationFrame(raf); raf = null; }
+  function onDown(){ el.classList.add('cursor--down'); }
+  function onUp(){ el.classList.remove('cursor--down'); }
+
+  window.addEventListener('pointermove', onMove);
+  window.addEventListener('pointerleave', onLeave);
+  window.addEventListener('pointerdown', onDown);
+  window.addEventListener('pointerup', onUp);
+
+  // Link/btn hover highlight
+  const hoverables = () => Array.from(document.querySelectorAll('a, button, .nav__btn, .filter, .c-btn, .preset-btn'));
+  function bindHover(){
+    hoverables().forEach(elm=>{
+      elm.addEventListener('mouseenter', ()=> el.classList.add('cursor--link'));
+      elm.addEventListener('mouseleave', ()=> el.classList.remove('cursor--link'));
+    });
+  }
+  bindHover();
+})();
+
   buttons.forEach(btn=> btn.addEventListener('click', ()=> show(btn.dataset.tab)));
 
   const btn = document.getElementById('mobileMenuBtn');
