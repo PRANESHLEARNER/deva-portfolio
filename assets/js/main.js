@@ -206,7 +206,7 @@
   })();
 
   function primeReveal(){
-    const els = Array.from(document.querySelectorAll('.tab.is-active .card, .tab.is-active .contact-card, .tab.is-active h2, .tab.is-active .grid > div'));
+    const els = Array.from(document.querySelectorAll('.tab.is-active .card, .tab.is-active .contact-card, .tab.is-active h2, .tab.is-active .grid > div, .tab.is-active .portfolio .p-card'));
     els.forEach((el,i)=>{
       el.classList.add('reveal');
       el.style.transitionDelay = (i*60)+'ms';
@@ -226,7 +226,7 @@
 
   primeReveal();
 
-  const tiltTargets = () => Array.from(document.querySelectorAll('.card, .contact-card'));
+  const tiltTargets = () => Array.from(document.querySelectorAll('.card, .contact-card, .p-card'));
   function addTilt(el){
     let rAF = null;
     function onMove(ev){
@@ -347,6 +347,16 @@
   const filterBtns = Array.from(document.querySelectorAll('.filters .filter'));
   const cards = Array.from(document.querySelectorAll('.portfolio .p-card'));
   if (filterBtns.length){
+    function restaggerVisible(){
+      const visible = cards.filter(c=> !c.classList.contains('is-hidden'));
+      visible.forEach((el,i)=>{
+        el.classList.remove('reveal','in');
+        void el.offsetWidth; // reflow
+        el.classList.add('reveal');
+        el.style.transitionDelay = (i*60)+'ms';
+        observer.observe(el);
+      });
+    }
     filterBtns.forEach(btn=> btn.addEventListener('click', ()=>{
       const key = btn.dataset.filter;
       filterBtns.forEach(b=> b.classList.toggle('is-active', b===btn));
@@ -354,6 +364,7 @@
         const show = key==='all' || c.dataset.category===key;
         c.classList.toggle('is-hidden', !show);
       });
+      restaggerVisible();
     }));
   }
 
